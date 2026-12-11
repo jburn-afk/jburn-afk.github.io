@@ -202,6 +202,7 @@ details.callout > summary { cursor: pointer; padding-bottom: 0.4em; }
   touch-action: pan-y;             /* vertical swipes still scroll the page on phones */
   user-select: none;
   -webkit-user-select: none;
+  z-index: 10;                      /* stays above the page (and the arrow lists) while dragged */
   transform: rotate(-0.6deg);       /* resting slightly askew, as if set down by hand */
   transition: transform .55s cubic-bezier(.3, 1.55, .55, 1);
   will-change: transform;
