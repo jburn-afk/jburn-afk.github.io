@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block body_class %}home{% endblock %}
+{% block title %}{{ site.title }}{% endblock %}
+{% block heading %}{% endblock %}
+{% block main %}
+{% set card_photo = file_url(page.meta.card_photo or "me-card.png") or file_url(page.meta.photo) %}
+<div class="card-slot">
+  <section class="bcard" aria-label="{{ page.meta.heading or site.author }}, business card">
+    <div class="bc-photo">
+      {% if card_photo %}
+      <img src="{{ card_photo }}" alt="{{ page.meta.photo_alt or ('Photo of ' ~ site.author) }}" draggable="false">
+      {% else %}
+      <div class="bc-photo-missing">Photo: content/assets/me-card.png</div>
+      {% endif %}
+    </div>
+    <div class="bc-body">
+      <h1>{{ page.meta.heading or site.author }}</h1>
+      {% if page.summary %}<p class="bc-desc">{{ page.summary }}</p>{% endif %}
+      {% if site.links %}
+      <div class="bc-foot"><p class="bc-links">{% for l in site.links %}<a href="{{ l.url }}">{{ l.title }}</a>{% endfor %}</p></div>
+      {% endif %}
+    </div>
+  </section>
+</div>
+
+{% if page.html %}<div class="prose about">{{ page.html | safe }}</div>{% endif %}
+
+{% if featured %}
+<h2>{{ page.meta.featured_heading or "Projects" }}</h2>
+{% with items = featured %}{% include "_index.html" %}{% endwith %}
+{% endif %}
+
+{% if writing %}
+<h2>Writing</h2>
+{% with items = writing %}{% include "_index.html" %}{% endwith %}
+{% endif %}
+
+<script>
+  // Business card: drag it anywhere; it springs back (via the CSS transition) when released.
+  (() => {
+    const card = document.querySelector(".bcard");
+    if (!card) return;
+    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const REST = -0.6;                                  // resting tilt, matches the CSS
+    let start = null, dragging = false, x = 0, y = 0, lastX = 0, vx = 0, tilt = 0, frame = 0;
+
+    const render = () => {
+      vx *= 0.85;                                       // swing fades when the pointer stops
+      const target = still ? 0 : Math.max(-9, Math.min(9, vx * 0.6));
+      tilt += (target - tilt) * 0.25;
+      card.style.transform = `translate(${x}px, ${y}px) rotate(${(tilt + REST).toFixed(2)}deg) scale(${still ? 1 : 1.02})`;
+      if (dragging) frame = requestAnimationFrame(render);
+    };
+    const move = (e) => {
+      if (!start) return;
+      x = e.clientX - start.x; y = e.clientY - start.y;
+      if (!dragging && Math.hypot(x, y) > 5) {          // a tap still follows the links
+        dragging = true;
+        card.classList.add("dragging");
+        card.setPointerCapture(e.pointerId);
+        frame = requestAnimationFrame(render);
+      }
+      vx = vx * 0.5 + (e.clientX - lastX) * 0.5; lastX = e.clientX;
+    };
+    const release = () => {
+      if (!start) return;
+      start = null;
+      window.removeEventListener("pointermove", move);
+      if (!dragging) return;
+      cancelAnimationFrame(frame);
+      card.classList.remove("dragging");
+      card.style.transform = "";
+      setTimeout(() => { dragging = false; }, 0);       // after the click event, so it can be ignored
+      x = y = vx = tilt = 0;
+    };
+    card.addEventListener("pointerdown", (e) => {
+      if (e.button !== 0) return;
+      start = { x: e.clientX, y: e.clientY }; lastX = e.clientX; vx = 0;
+      window.addEventListener("pointermove", move);
+    });
+    window.addEventListener("pointerup", release);
+    window.addEventListener("pointercancel", release);
+    card.addEventListener("click", (e) => { if (dragging) { e.preventDefault(); e.stopPropagation(); } }, true);
+    card.addEventListener("dragstart", (e) => e.preventDefault());
+  })();
+</script>
+{% endblock %}

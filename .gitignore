@@ -1,0 +1,7 @@
+_site/
+__pycache__/
+.DS_Store
+# Obsidian per-device state
+content/.obsidian/workspace*.json
+content/.obsidian/cache
+content/.trash/

@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block body_class %}cv{% endblock %}
+{% block heading %}{% endblock %}
+{% block main %}
+<p class="paper-actions"><button type="button" onclick="window.print()">Print or save as PDF</button></p>
+<article class="paper">
+  <header class="paper-head">
+    <h1>{{ page.meta.name or site.author }}</h1>
+    {% if site.links %}
+    <p class="paper-contact">
+      {% for l in site.links %}<a href="{{ l.url }}">{{ l.url.replace('mailto:', '').replace('https://', '').replace('http://', '').replace('www.', '').rstrip('/') }}</a>{% endfor %}
+    </p>
+    {% endif %}
+  </header>
+  <div class="prose">
+    {{ page.html | safe }}
+  </div>
+</article>
+{% endblock %}

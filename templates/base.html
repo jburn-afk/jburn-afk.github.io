@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ page.title }} - {{ site.title }}{% endblock %}</title>
+  <meta name="description" content="{{ page.summary or site.description }}">
+  <meta property="og:title" content="{{ page.title }}">
+  <meta property="og:description" content="{{ page.summary or site.description }}">
+  <link rel="stylesheet" href="{{ base }}/static/style.css">
+  <link rel="stylesheet" href="{{ base }}/static/code.css">
+  <link rel="alternate" type="application/rss+xml" title="{{ site.title }}" href="{{ base }}/feed.xml">
+  <link rel="icon" href="{{ base }}/static/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="{{ base }}/static/favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="{{ base }}/static/apple-touch-icon.png">
+  {% if page.has_math %}
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+    onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}]})"></script>
+  {% endif %}
+</head>
+<body class="{% block body_class %}{% endblock %}">
+<a class="skip" href="#content">Jump to content</a>
+<div class="mobile-bar">
+  <a class="site-name" href="{{ url('/') }}" aria-label="{{ site.title }}"><span class="typed">{{ site.title }}</span></a>
+  <button type="button" class="menu-toggle" aria-controls="sidebar" aria-expanded="false">Menu</button>
+</div>
+
+<nav id="sidebar" aria-label="Site">
+  <a class="site-name" href="{{ url('/') }}" aria-label="{{ site.title }}"><span class="typed">{{ site.title }}</span></a>
+  <ul class="tree">
+    {% for item in tree %}
+    {% if item.children %}
+    {% set inside = page.url.startswith(item.url) %}
+    <li>
+      <details{% if inside %} open{% endif %}>
+        <summary><a href="{{ item.url }}"{% if item.url == page.url %} aria-current="page"{% endif %}>{{ item.title }}</a></summary>
+        <ul>
+          {% for child in item.children %}
+          <li><a href="{{ child.url }}"{% if child.url == page.url %} aria-current="page"{% endif %}>{{ child.title }}</a></li>
+          {% endfor %}
+        </ul>
+      </details>
+    </li>
+    {% else %}
+    <li><a href="{{ item.url }}"{% if item.url == page.url %} aria-current="page"{% endif %}>{{ item.title }}</a></li>
+    {% endif %}
+    {% endfor %}
+  </ul>
+</nav>
+<script>
+  // The site name types itself out on the first page of a visit, then erases and
+  // retypes about once a minute. Without JavaScript, or with reduced motion, it just shows.
+  (() => {
+    const els = [...document.querySelectorAll(".site-name .typed")];
+    if (!els.length || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const name = els[0].textContent;
+    const set = (t) => els.forEach((e) => (e.textContent = t));
+    const typing = (on) => els.forEach((e) => e.parentElement.classList.toggle("typing", on));
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    const type = async () => {
+      typing(true);
+      for (let i = 1; i <= name.length; i++) { set(name.slice(0, i)); await wait(70 + Math.random() * 90); }
+      typing(false);
+    };
+    const erase = async () => {
+      typing(true);
+      for (let i = name.length - 1; i >= 0; i--) { set(name.slice(0, i)); await wait(45); }
+      await wait(450);
+    };
+    let first = true;
+    try { first = !sessionStorage.getItem("name-typed"); sessionStorage.setItem("name-typed", "1"); } catch {}
+    if (first) set("");                                   // before the first paint, so the name doesn't flash
+    (async () => {
+      if (first) { await wait(400); await type(); }
+      for (;;) {
+        await wait(55000 + Math.random() * 10000);
+        if (!document.hidden) { await erase(); await type(); }   // skip while the tab is in the background
+      }
+    })();
+  })();
+</script>
+
+<div id="page">
+  <main id="content">
+    {% block heading %}
+    <h1 class="firstHeading">{{ page.title }}</h1>
+    {% if section_page %}<div id="contentSub">&lt; <a href="{{ section_page.url }}">{{ section_page.title }}</a></div>{% endif %}
+    {% endblock %}
+    {% block main %}{% endblock %}
+  </main>
+
+  <footer id="footer">
+    {% if page.updated %}<p>This page was last edited on {{ page.updated.day }} {{ page.updated | date("%B %Y") }}.</p>{% endif %}
+    {% if site.links %}<p class="footer-links">{% for l in site.links %}<a href="{{ l.url }}">{{ l.title }}</a>{% if not loop.last %} | {% endif %}{% endfor %}</p>{% endif %}
+  </footer>
+</div>
+<script>
+  // Phones: the Menu button shows and hides the sidebar.
+  (() => {
+    const btn = document.querySelector(".menu-toggle");
+    btn.addEventListener("click", () => {
+      const open = btn.getAttribute("aria-expanded") !== "true";
+      btn.setAttribute("aria-expanded", String(open));
+      btn.textContent = open ? "Close" : "Menu";
+      document.body.classList.toggle("menu-open", open);
+    });
+  })();
+</script>
+</body>
+</html>

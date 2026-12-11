@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block main %}
+{% if page.summary %}<p class="lede">{{ page.summary }}</p>{% endif %}
+{% if page.html %}<div class="prose">{{ page.html | safe }}</div>{% endif %}
+{% if items %}
+{% include "_index.html" %}
+{% else %}
+<p class="muted">Nothing here yet. Add a note to the <code>{{ page.section }}</code> folder in your vault.</p>
+{% endif %}
+{% endblock %}

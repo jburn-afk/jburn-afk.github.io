@@ -1,0 +1,26 @@
+# Site settings. Edit these, then run `python build.py --serve` to preview.
+title: Jonathan
+author: Jonathan
+description: Mechanical engineering graduate student at Carnegie Mellon working on CAD and geometry processing.
+
+# Full address of the site, used for the sitemap and RSS feed.
+site_url: https://USERNAME.github.io
+# "/" for a username.github.io repo. For a project repo, use "/repo-name/".
+base_path: /
+
+# Sidebar order after Home. Folders not listed here, and other top-level notes, follow alphabetically.
+nav:
+  - { title: Projects, url: /projects/ }
+  - { title: CV, url: /cv/ }
+
+# Shown on the home page and in the footer. Remove any you don't want.
+links:
+  - { title: Email, url: "mailto:jburn@andrew.cmu.edu" }
+  - { title: LinkedIn, url: "https://www.linkedin.com/in/jongpburn" }
+
+# Obsidian renders single line breaks as breaks by default; keep true to match.
+obsidian_line_breaks: true
+# Folder whose dated pages go into feed.xml
+feed_section: writing
+# Any Pygments style name for code blocks
+code_style: default

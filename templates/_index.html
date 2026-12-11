@@ -1,0 +1,8 @@
+{# A list of notes. Consecutive notes with the same `role:` share one arrow line; a new role starts a new line. #}
+<div class="role-groups">
+{% for item in items %}
+  {% if loop.first or item.meta.get("role") != loop.previtem.meta.get("role") %}<ul class="role-group">{% endif %}
+  <li><span class="arrow" aria-hidden="true"></span><a href="{{ item.url }}">{{ item.title }}</a>{% if item.date %} <span class="year">({{ item.date.year }})</span>{% endif %}{% if item.summary %}<span class="summary">{{ item.summary }}</span>{% endif %}</li>
+  {% if loop.last or item.meta.get("role") != loop.nextitem.meta.get("role") %}</ul>{% endif %}
+{% endfor %}
+</div>
